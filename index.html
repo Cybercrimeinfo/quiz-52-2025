@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>De Wekelijkse Digitale Weerbaarheid Quiz — Week 52-2025</title>
+  <style>
+    :root { --maxw: 960px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji"; line-height: 1.5; margin: 0; background: #0b1220; color: #e8eef8; }
+    a { color: inherit; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 24px; }
+    header { padding: 16px 0 8px; }
+    h1 { font-size: clamp(1.4rem, 2.5vw, 2rem); margin: 0 0 4px; }
+    .sub { opacity: .8; font-size: .95rem; margin-bottom: 16px; }
+    .card { background: #121a2b; border: 1px solid #29324a; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+    .card .in { padding: 20px; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    button { cursor: pointer; border: 0; padding: 10px 16px; border-radius: 12px; font-weight: 600; }
+    .btn-primary { background: #3a86ff; color: white; }
+    .btn-secondary { background: #2a334a; color: #e8eef8; }
+    .btn-danger { background: #ef476f; color: white; }
+    .muted { opacity: .75; }
+
+    .q { padding: 18px; border: 1px solid #233153; border-radius: 12px; margin-bottom: 16px; background: #0f1526; }
+    .q h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .q .meta { font-size: .85rem; opacity: .8; margin-bottom: 8px; }
+    .options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    label.opt { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; padding: 10px; border-radius: 10px; border: 1px solid #223153; background: #0c1222; }
+    input[type="radio"] { transform: translateY(2px); }
+    .result { margin-top: 20px; padding: 16px; border-radius: 12px; border: 1px solid #2a3b66; background: #0c1426; }
+    .stat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+    .ok { background: #144d2a; color: #a6f4c5; }
+    .ko { background: #5b1d2b; color: #fec5d0; }
+    .warn { background: #42340b; color: #ffe5a1; }
+    .perq { border-top: 1px dashed #2d3d64; padding-top: 12px; margin-top: 12px; }
+    .perq h4 { margin: 0 0 6px; font-size: .95rem; }
+    .key { opacity: .9; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    footer { margin: 32px 0; opacity: .7; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>De Wekelijkse Digitale Weerbaarheid Quiz: Week 52-2025</h1>
+      <div class="sub">Periode: 22 t/m 28 december 2025 · 20 meerkeuzevragen · bron: Journaals Cybercrimeinfo https://www.ccinfo.nl/journaal”.</div>
+    </header>
+
+    <section class="card">
+      <div class="in">
+        <div id="quiz"></div>
+        <div class="actions">
+          <button id="submit" class="btn-primary">Inleveren en nakijken</button>
+          <button id="reset" class="btn-secondary">Opnieuw beginnen</button>
+          <span class="muted" id="progress"></span>
+        </div>
+        <div id="result" class="result" hidden></div>
+      </div>
+    </section>
+
+    <footer>
+      © Week 52-2025 Cybercrimeinfo quiz
+    </footer>
+  </div>
+
+  <script>
+    // ————————————————
+    //  Quiz data Week 52-2025
+    // ————————————————
+    const QUESTIONS = [
+      {cat:"Ransomware & Cybercrime", q:"Welke hackersgroep heeft in december 2025 de verantwoordelijkheid opgeëist voor een ransomware-aanval op het Belgische bedrijf Victoria Benelux?", opts:{A:"LockBit", B:"Qilin", C:"DDoSia", D:"DragonForce"}, a:"B"},
+      {cat:"Malware & Tools", q:"Welke legitieme Windows-functie werd door aanvallers misbruikt om circa duizend computersystemen bij de Roemeense nationale waterbeheerautoriteit te versleutelen?", opts:{A:"Windows Defender", B:"PowerShell", C:"BitLocker", D:"Remote Desktop Protocol (RDP)"}, a:"C"},
+      {cat:"Kwetsbaarheden & Patches", q:"Hoeveel WatchGuard-firewalls stonden er in week 52 van 2025 in Nederland nog open voor een kritiek lek (CVE-2025-14733), ondanks beschikbare patches?", opts:{A:"2810", B:"125.000", C:"1760", D:"5000"}, a:"C"},
+      {cat:"Datalekken & Privacy", q:"Welke hoeveelheid data claimt het hackerscollectief Anna’s Archive te hebben buitgemaakt bij een inbreuk op de streamingdienst Spotify?", opts:{A:"1,7 terabyte", B:"100 terabyte", C:"300 terabyte", D:"4 miljard records"}, a:"C"},
+      {cat:"Datalekken & Supply Chain", q:"Welke Nederlandse bank werd genoemd als een van de ruim vijfduizend getroffen klanten na een datalek in een GitLab-omgeving van softwareleverancier Red Hat?", opts:{A:"ABN AMRO", B:"Rabobank", C:"ING", D:"SNS Bank"}, a:"C"},
+      {cat:"Kwetsbaarheden & Patches", q:"Wat is de CVSS-score van de kritieke kwetsbaarheid (CVE-2025-37164) in het beheerplatform HPE OneView, waarvoor inmiddels een Metasploit-module beschikbaar is?", opts:{A:"8.6", B:"9.3", C:"9.9", D:"10.0"}, a:"D"},
+      {cat:"Insider Threats & Spionage", q:"Hoeveel sollicitaties van vermoedelijke Noord-Koreaanse agenten heeft techgigant Amazon geblokkeerd om infiltratie in IT-functies te voorkomen?", opts:{A:"Meer dan 500", B:"Meer dan 1800", C:"Precies 21.000", D:"293"}, a:"B"},
+      {cat:"Cybercrime Trends", q:"Welke drie ransomware-groepen hebben in september 2025 officieel een alliantie gevormd om hun slagkracht te vergroten tegen internationale opsporingsdiensten?", opts:{A:"Qilin, DragonForce en LockBit", B:"BlueDelta, Infy en DDoSia", C:"Scattered Spider, AlphaGhoul en TrickyWonders", D:"Nefilim, HardBit en BBQLL"}, a:"A"},
+      {cat:"DDoS & Infrastructuur", q:"Welke sectoren in Frankrijk werden kort voor kerst 2025 ernstig verstoord door grootschalige DDoS-aanvallen?", opts:{A:"De energiesector en de luchtvaart", B:"Het onderwijs en de zorg", C:"De postdiensten en de bankensector", D:"De maritieme sector en de politie"}, a:"C"},
+      {cat:"Hacktivisme & Geopolitiek", q:"Welke pro-Russische hackersgroep voerde een agressieve DDoS-campagne uit tegen de Belgische energiesector en nucleaire toeleveranciers zoals Sibelga en ASCO Industries?", opts:{A:"BlueDelta", B:"DDoSia", C:"Mythic Likho", D:"Arcane Werewolf"}, a:"B"},
+      {cat:"Geopolitiek & Strategie", q:"Wat wordt in de Russische strategie onder de techniek 'reflexieve controle' verstaan?", opts:{A:"Het direct overnemen van de hardware van een tegenstander via firmware-aanvallen.", B:"Het afsluiten van alle digitale verbindingen tijdens een fysiek conflict.", C:"Het subtiel doseren van informatie om een tegenstander keuzes te laten maken die gunstig zijn voor de initiator.", D:"Het automatisch beantwoorden van cyberaanvallen met fysieke sabotage door robots."}, a:"C"},
+      {cat:"Maatschappij & Bewustwording", q:"Wat adviseert de Nederlandse overheid specifiek aan ouders in de campagne 'Blijf in Beeld' als middel tegen schermverslaving en voor digitale veiligheid bij jonge kinderen?", opts:{A:"Een tablet met strikt ouderlijk toezicht", B:"Een dumbphone (eenvoudige mobiele telefoon)", C:"Een volledig verbod op internet tot 16 jaar", D:"Het gebruik van AI-filters op alle smartphones"}, a:"B"},
+      {cat:"Innovatie & Medische Tech", q:"In welk ziekenhuis werd een succesvolle klinische test voltooid waarbij een verlamde patiënt een Chinees draadloos hersenimplantaat (BCI) kreeg?", opts:{A:"Het Erasmus MC in Rotterdam", B:"Het Huashan ziekenhuis in Shanghai", C:"Het Massachusetts General Hospital in Boston", D:"Het Universitair Ziekenhuis in Brussel"}, a:"B"},
+      {cat:"Geopolitiek & Dreigingen", q:"Wat is volgens de NAVO een kenmerk van de 'schaduwvloot' die een hybride dreiging vormt in de noordelijke wateren?", opts:{A:"Militaire onderzeeërs die onzichtbaar zijn voor sonar.", B:"Een vloot van onbemande drones die autonoom kabels doorknippen.", C:"Goedkope civiele schepen die officieel legaal varen maar worden ingezet voor spionage of sabotage.", D:"Gehackte vrachtschepen die op afstand worden bestuurd door ransomware-groepen."}, a:"C"},
+      {cat:"Security Operations (SecOps)", q:"Wat is het primaire doel van het strategisch inzetten van 'honeytokens' in een zakelijke netwerkomgeving?", opts:{A:"Het versnellen van de internetverbinding door overtollig verkeer te filteren.", B:"Het lokken van aanvallers met nepdata om een inbraak in een vroeg stadium met hoge zekerheid te detecteren.", C:"Het automatisch patchen van bekende kwetsbaarheden in firewalls.", D:"Het versleutelen van lokale back-ups als verdediging tegen gijzelsoftware."}, a:"B"},
+      {cat:"Financiële Technologie", q:"Welk nieuw Europees platform gaat het iDEAL-systeem uiterlijk eind 2027 volledig vervangen voor alle digitale betalingen?", opts:{A:"Wero", B:"EuroPay", C:"OpenDesk", D:"Chatcontrol"}, a:"A"},
+      {cat:"AI & Ethiek", q:"Hoeveel meldingen van door AI gegenereerde expliciete beelden van minderjarigen werden er volgens het NCMEC in de eerste helft van 2025 geregistreerd in de VS?", opts:{A:"4.700", B:"21.000", C:"140.000", D:"440.000"}, a:"D"},
+      {cat:"Malware & Spionage", q:"De Iraanse hackersgroep Infy maakt gebruik van een specifieke combinatie van malwarecomponenten. Welke component fungeert hierbij als de uiteindelijke spionagesoftware?", opts:{A:"Foudre", B:"Tonnerre", C:"Loki", D:"Wonderland"}, a:"B"},
+      {cat:"Fraude & Fysieke Security", q:"Welke bende wordt door de Amerikaanse justitie verantwoordelijk gehouden voor ruim 1.500 'jackpotting'-aanvallen op geldautomaten met een schade van 40,7 miljoen dollar?", opts:{A:"Tren de Aragua", B:"Scattered Spider", C:"TrickyWonders", D:"AlphaGhoul"}, a:"A"},
+      {cat:"Hardware Security", q:"Welke ernstige hardware-kwetsbaarheid in moederborden van o.a. Gigabyte en ASUS schakelt de DMA-geheugenbeveiliging uit tijdens het opstarten?", opts:{A:"ShadowHammer", B:"Sleeping Bouncer", C:"Phantom Shuttle", D:"Lies in the Loop"}, a:"B"}
+    ];
+
+    // ————————————————
+    //  Render quiz
+    // ————————————————
+    const $quiz = document.getElementById('quiz');
+    const $progress = document.getElementById('progress');
+    const $result = document.getElementById('result');
+    const $submit = document.getElementById('submit');
+    const $reset = document.getElementById('reset');
+
+    function render() {
+      $quiz.innerHTML = '';
+      QUESTIONS.forEach((it, idx) => {
+        const qId = `q${idx+1}`;
+        const wrap = document.createElement('div');
+        wrap.className = 'q';
+        wrap.innerHTML = `
+          <div class="meta">Categorie: <strong>${it.cat}</strong> · Vraag ${idx+1} van ${QUESTIONS.length}</div>
+          <h3>${it.q}</h3>
+          <div class="options">
+            ${Object.entries(it.opts).map(([key, val]) => `
+              <label class="opt" for="${qId}${key}">
+                <input type="radio" id="${qId}${key}" name="${qId}" value="${key}" />
+                <span><strong>${key})</strong> ${val}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        $quiz.appendChild(wrap);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = [...document.querySelectorAll('.q')].filter(q => q.querySelector('input[type=radio]:checked')).length;
+      $progress.textContent = `${answered}/${QUESTIONS.length} beantwoord`;
+    }
+
+    function firstUnanswered() {
+      for (let i=0;i<QUESTIONS.length;i++) {
+        const qId = `q${i+1}`;
+        if (!document.querySelector(`input[name=${CSS.escape(qId)}]:checked`)) return i;
+      }
+      return -1;
+    }
+
+    function disableAll() {
+      document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = true);
+      $submit.disabled = true;
+    }
+
+    function enableAll() {
+      document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = false);
+      $submit.disabled = false;
+      $result.hidden = true;
+    }
+
+    function resetAll() {
+      document.querySelectorAll('input[type=radio]:checked').forEach(el => el.checked = false);
+      document.querySelectorAll('.perq').forEach(el => el.remove());
+      enableAll();
+      updateProgress();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function grade() {
+      let score = 0;
+      // clear previous per-question feedback
+      document.querySelectorAll('.perq').forEach(el => el.remove());
+
+      QUESTIONS.forEach((it, idx) => {
+        const qId = `q${idx+1}`;
+        const chosen = document.querySelector(`input[name=${CSS.escape(qId)}]:checked`);
+        const correctLetter = it.a;
+        const correctText = it.opts[correctLetter];
+        const host = $quiz.children[idx];
+
+        const box = document.createElement('div');
+        box.className = 'perq';
+        if (chosen && chosen.value === correctLetter) {
+          score++;
+          box.innerHTML = `<div class="badge ok">✓ Goed</div> <span class="muted">Juiste optie: <span class="key">${correctLetter}) ${correctText}</span></span>`;
+        } else {
+          const user = chosen ? `${chosen.value}) ${it.opts[chosen.value]}` : '—';
+          box.innerHTML = `<div class="badge ko">✗ Fout</div> <span class="muted">Jouw keuze: <span class="key">${user}</span></span><br><span>Juiste antwoord: <span class="key">${correctLetter}) ${correctText}</span></span>`;
+        }
+        host.appendChild(box);
+      });
+
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      $result.hidden = false;
+      $result.innerHTML = `
+        <strong>Score</strong><br>
+        Je scoorde <strong>${score}</strong> van de <strong>${QUESTIONS.length}</strong> vragen (<strong>${pct}%</strong>).
+        <div class="stat">
+          <div><span class="badge ${pct>=80? 'ok': pct>=60? 'warn' : 'ko'}">${pct}%</span> Behaalde percentage</div>
+          <div><span class="badge">${new Date().toLocaleDateString('nl-NL')}</span> Ingevuld op</div>
+        </div>
+      `;
+    }
+
+    // Wire up
+    render();
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('input[type=radio]')) updateProgress();
+    });
+
+    $submit.addEventListener('click', () => {
+      const i = firstUnanswered();
+      if (i !== -1) {
+        document.querySelectorAll('.q')[i].scrollIntoView({behavior:'smooth', block:'center'});
+        $result.hidden = false;
+        $result.innerHTML = '<span class="badge warn">Let op</span> Je hebt nog niet alle vragen beantwoord.';
+        return;
+      }
+      grade();
+      disableAll();
+      $result.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+
+    $reset.addEventListener('click', resetAll);
+  </script>
+</body>
+</html>
